@@ -19,7 +19,46 @@
     $('device-install').hidden = true;
   }
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register(new URL('sw.js', base), {scope:base.pathname, updateViaCache:'none'}).catch(()=>{});
+    const workers = navigator.serviceWorker;
+    const registration = workers.register(new URL('sw.js', base), {scope:base.pathname, updateViaCache:'none'}).catch(()=>null);
+    const edition = document.querySelector('meta[name="reader-edition"]').content;
+    let applyUntil = 0, lastCheck = 0;
+    const askEdition = () => workers.controller?.postMessage('atlas-edition?');
+    async function onReturn() {
+      if (document.hidden || !navigator.onLine || !remembered || !sessionKey) return;
+      applyUntil = Date.now()+30000;
+      askEdition();
+      const reg = await registration;
+      if (reg && Date.now()-lastCheck > 60000) {
+        lastCheck = Date.now();
+        reg.update().catch(()=>{});
+      }
+    }
+    // A return from the app switcher need not navigate. Check for a verified edition
+    // then, but never reload over someone's next tap, an open dialog or a temporary unlock.
+    const leaveAlone = () => { applyUntil = 0; };
+    for (const event of ['pointerdown','keydown','wheel']) {
+      addEventListener(event,leaveAlone,{capture:true,passive:true});
+    }
+    document.addEventListener('visibilitychange',()=>document.hidden ? leaveAlone() : onReturn());
+    addEventListener('pageshow',e=>{if(e.persisted)onReturn();});
+    workers.addEventListener('controllerchange',()=>{if(applyUntil>Date.now())askEdition();});
+    workers.addEventListener('message',e=>{
+      const next = e.data?.atlasEdition;
+      if (e.source!==workers.controller || typeof next!=='string' || !/^[0-9a-f]{24}$/.test(next)
+        || next===edition || document.hidden || !remembered || !sessionKey || applyUntil<Date.now()
+        || document.querySelector('dialog[open]') || !$('console-host')) return;
+      // A CDN edge can still serve the previous shell briefly. At most one retry
+      // per edition per minute; neither the routing fragment nor the unlock is stored here.
+      try {
+        const marker = 'atlas-last-upgrade';
+        const [previous, at] = (sessionStorage.getItem(marker) || '').split(':');
+        if (previous===next && Date.now()-Number(at)<60000) return;
+        sessionStorage.setItem(marker,next+':'+Date.now());
+      } catch { return; }
+      leaveAlone();
+      location.reload();
+    });
   }
 
   function openDb() {
