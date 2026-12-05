@@ -1,29 +1,30 @@
-html{color-scheme:dark;background:#0a1217}
-body{margin:0;background:#0a1217;color:#e9f1ee}
+html{color-scheme:light;background:#f4f6f6}
+body{margin:0;background:#f4f6f6;color:#1d2a40}
 [hidden]{display:none!important}
-.vault,#device-panel,.vault-prompt{font:400 1rem/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e9f1ee;box-sizing:border-box}
-.vault{max-width:30rem;margin:0 auto;padding:max(14vh,env(safe-area-inset-top)) max(1.4rem,env(safe-area-inset-right)) max(2rem,env(safe-area-inset-bottom)) max(1.4rem,env(safe-area-inset-left))}
+.vault,#device-panel,.vault-prompt{box-sizing:border-box;font:400 1rem/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#1d2a40}
+.vault{width:min(100%,31rem);margin:0 auto;padding:max(13vh,env(safe-area-inset-top)) max(1.5rem,env(safe-area-inset-right)) max(2rem,env(safe-area-inset-bottom)) max(1.5rem,env(safe-area-inset-left))}
 .vault-identity,.vault-dialog-head,.vault-prompt{display:flex;align-items:center;gap:.7rem}
-.vault-identity{font-size:1.05rem;font-weight:650;letter-spacing:.01em}
-.vault-identity img{border-radius:10px}
-.vault h1{font-size:clamp(2.15rem,9vw,3.25rem);font-weight:560;line-height:1.05;letter-spacing:-.06em;margin:1.7rem 0 .75rem}
-.vault p,#device-panel p{color:#b2c2be}
-.vault form{display:grid;gap:.55rem;margin-top:1.6rem}
-.vault label{font-weight:600;font-size:.94rem}
-.vault input,.vault button,#device-panel button,.vault-prompt button{box-sizing:border-box;min-height:44px;font:inherit;border:1px solid #425751;background:#15231f;color:#e5ede9;border-radius:9px;padding:.6rem .9rem}
-.vault input{width:100%;background:#101b1c}
+.vault-identity{font-size:1.06rem;font-weight:660;letter-spacing:-.025em}
+.vault-identity img{border-radius:12px;box-shadow:0 2px 10px #263e6a1c}
+.vault h1{font-size:clamp(2.5rem,9vw,3.7rem);font-weight:550;line-height:1.01;letter-spacing:-.065em;margin:2.2rem 0 .8rem;text-wrap:balance}
+.vault p,#device-panel p{color:#4c5f73}
+.vault form{display:grid;gap:.6rem;margin:1.8rem 0 .9rem}
+.vault label{font-weight:625;font-size:.95rem}
+.vault input,.vault button,#device-panel button,.vault-prompt button{box-sizing:border-box;min-height:46px;font:inherit;border:1px solid #c7d0db;background:#fff;color:#213650;border-radius:13px;padding:.58rem .92rem}
+.vault input{width:100%}
 .vault button,#device-panel button,.vault-prompt button,.vault summary{cursor:pointer}
-button.vault-primary{background:#b6f0d7;border-color:#b6f0d7;color:#10251d;font-weight:650}
-.vault summary{color:#b8d9cb;padding:.6rem 0;text-underline-offset:.2rem}
+.vault .vault-primary,#device-panel .vault-primary,.vault-prompt .vault-primary{background:#23498b;border-color:#23498b;color:white;font-weight:630}
+.vault summary{color:#23498b;padding:.7rem 0;text-underline-offset:.2rem}
+.vault :focus-visible,#device-panel :focus-visible,.vault-prompt :focus-visible{outline:3px solid #3e78da;outline-offset:3px}
 #gate-status:empty,#device-status:empty{display:none}
-#device-panel{max-width:min(calc(100vw - 2rem),27rem);max-height:80dvh;padding:1.45rem;border-radius:16px;border:1px solid #41534e;background:#102018;box-shadow:0 18px 80px #0008}
-#device-panel::backdrop{background:#010a0cd4}
+#device-panel{width:min(27rem,calc(100vw - 2rem));max-height:80dvh;padding:1.4rem;border-radius:22px;border:1px solid #c7d0db;background:#fbfcfa;box-shadow:0 18px 80px #152e4c45}
+#device-panel::backdrop{background:#172d4666}
 .vault-dialog-head{justify-content:space-between}
-#device-panel h2,#device-panel h3{margin:0;font-weight:625;color:#eff6f3}
+#device-panel h2,#device-panel h3{margin:0;font-weight:650;color:#1e2e44;letter-spacing:-.035em}
 #device-panel h3{font-size:1.05rem;margin-top:1.5rem}
-#device-panel #close-device{font-size:1.45rem;width:44px;padding:0}
-#device-actions{display:flex;gap:.5rem;flex-wrap:wrap}
-#device-panel #forget{border-color:#73615b}
-.vault-prompt{gap:.55rem;flex-wrap:wrap;padding:.65rem 0 .8rem;border-bottom:1px solid #2c3c38;font-size:.92rem}
-.vault-prompt span{flex:1 1 12rem;color:#c5d4ce}
-.vault-prompt button{font-size:.87rem;min-height:44px}
+#device-panel #close-device{font-size:1.4rem;width:46px;padding:0}
+#device-actions{display:flex;gap:.55rem;flex-wrap:wrap}
+#device-panel #forget{color:#903c33;border-color:#d9bbb7}
+.vault-prompt{gap:.55rem;flex-wrap:wrap;padding:.65rem 0 .8rem;border-bottom:1px solid #c9d2db;font-size:.92rem}
+.vault-prompt span{flex:1 1 12rem;color:#344862}
+.vault-prompt button{font-size:.9rem}
