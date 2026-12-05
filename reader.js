@@ -8,7 +8,7 @@
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const decoder = new TextDecoder('utf-8', {fatal:true});
   const encoder = new TextEncoder();
-  const allowedViews = new Set(['atlas','logos','api','morning','activity','brains','protocol']);
+  const allowedViews = new Set(['rehoboam','atlas','logos','api','morning','activity','brains','protocol']);
   let dbPromise, sessionKey, snapshot, generation = 0, refreshing = false, remembered = false;
   let deviceChannel;
   try { deviceChannel = new BroadcastChannel('atlas-reader-device'); } catch {}
@@ -97,7 +97,7 @@
     if (!fragment.has('k')) return null;
     const secret = fragment.get('k');
     const target = fragment.get('view');
-    history.replaceState(null,'',base.pathname + (allowedViews.has(target) ? '#'+target : standalone ? '#morning' : '#atlas'));
+    history.replaceState(null,'',base.pathname + (allowedViews.has(target) ? '#'+target : standalone ? '#morning' : '#rehoboam'));
     return secret;
   }
   function fromInput(text) {
