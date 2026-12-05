@@ -8,7 +8,7 @@
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const decoder = new TextDecoder('utf-8', {fatal:true});
   const encoder = new TextEncoder();
-  const allowedViews = new Set(['atlas','morning','activity','brains','protocol']);
+  const allowedViews = new Set(['atlas','logos','api','morning','activity','brains','protocol']);
   let dbPromise, sessionKey, snapshot, generation = 0, refreshing = false, remembered = false;
   let deviceChannel;
   try { deviceChannel = new BroadcastChannel('atlas-reader-device'); } catch {}
