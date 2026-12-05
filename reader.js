@@ -213,6 +213,7 @@
         }
         localStorage.removeItem('voltron.neural.morning.seen.v1');
         localStorage.removeItem('neural-atlas/signals');
+        localStorage.removeItem('neural-atlas/orbit');
       } catch {}
       deviceChannel?.postMessage('forgotten');
       location.replace(base.pathname+'#morning');
