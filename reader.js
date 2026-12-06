@@ -184,7 +184,7 @@
   // The observation channel has its own collection clock. It never causes a shell
   // upgrade or claims the half-hour summary is evidence of a currently running job.
   const publicObserver = 'https://raw.githubusercontent.com/j0xrdan777/secure-study-reader/observer-feed/';
-  const observerBase = base.origin === 'https://j0xrdan777.github.io' ? publicObserver : base;
+  const publicReader = base.origin === 'https://j0xrdan777.github.io';
   const activityPollMs = 15000;
   let watchTimer, watchEpoch = 0, watchPending = false, lastActivity = null;
   let lastActivityRead = {data:null,source:'loading',checkedAt:null,stale:true};
@@ -233,9 +233,10 @@
         if (saved) { lastActivity=saved; activityUpdate('cached'); }
       }
       if (!navigator.onLine) throw Error('Offline');
-      // A time bucket avoids the raw CDN's default five-minute cache. No account
-      // ID, capability, referring page or work identifier leaves the device.
+      // Some raw CDN edges ignore queries. Select a pre-existing path alias that
+      // does not repeat until the five-minute CDN lifetime has elapsed.
       const bucket = Math.floor(Date.now()/activityPollMs);
+      const observerBase = publicReader ? publicObserver+'slots/'+String(bucket%32).padStart(2,'0')+'/' : base;
       const pulse = await bytes(new URL('pulse.bin?v='+bucket,observerBase));
       const info = await decodePulse(pulse,key);
       const at = Date.parse(info.observedAt);
