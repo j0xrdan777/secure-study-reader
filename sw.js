@@ -3,12 +3,12 @@
 'use strict';
 const base = new URL('./',self.location.href);
 const prefix = 'atlas-shell:'+base.pathname+':';
-const cacheName = prefix+'a2d148583733f9f9850464dd';
-const assets = {"classic.html":"9325a2d6621216db73b3ce577205f400226b584df223719041e1fa6492eff34b","icon-180.png":"fdf11c5598874d3178ef8954af76f0e89ab1c07fddea7e3f3abf01734e0c36c9","icon-192.png":"ec8b8b8728311d41e8d55c67ed0172a804c269abd1ba095321afddc8fab18e9a","icon-512.png":"63aab8ca8d9335750b2112eb5d865f87d50058e72f26578496903d58b831c43f","index.html":"2c5c2c967d5081c1ea66217eb6dc7c32e778e8c7f7928b475be44f88e1d86883","manifest.webmanifest":"028148f07c2db0cbe7d26f27d0fa210f13bb28517bf2538a89818fffa923068a","reader.css":"bff22090234c9a450be9d5c13a449ae49fbd2e63b02c3051c05a2369b1f5a7d3","reader.js":"16cb3168add5f1b9998d957ea50fda52e38bf8b2a11484a5532fcd8b32098fff","ui.bin":"84c7e8b192e84ef3a2be9bfd917279cdf8dcea2934ede5473bddec4b52cd12d8"};
+const cacheName = prefix+'c534b134f0f1d80e9618c632';
+const assets = {"classic.html":"9325a2d6621216db73b3ce577205f400226b584df223719041e1fa6492eff34b","icon-180.png":"fdf11c5598874d3178ef8954af76f0e89ab1c07fddea7e3f3abf01734e0c36c9","icon-192.png":"ec8b8b8728311d41e8d55c67ed0172a804c269abd1ba095321afddc8fab18e9a","icon-512.png":"63aab8ca8d9335750b2112eb5d865f87d50058e72f26578496903d58b831c43f","index.html":"de45468690f12a7456359d26b85991a9ae75aba222ce90c0bb856a25cd32060a","manifest.webmanifest":"028148f07c2db0cbe7d26f27d0fa210f13bb28517bf2538a89818fffa923068a","reader.css":"bff22090234c9a450be9d5c13a449ae49fbd2e63b02c3051c05a2369b1f5a7d3","reader.js":"9f52408147b0293ff2d356fa9dcb84407a2c7f7c53545d4e3d4020869f1cca7b","ui.bin":"25ec06543b9f061fecd582ec8640a2bea82d95ed7e0cd8d722a127360f2e6f25"};
 const tuples = Object.entries(assets);
 // Reply from the controlling worker only after its entire release is installed.
 self.addEventListener('message',event=>{
-  if(event.data==='atlas-edition?')event.source?.postMessage({atlasEdition:'a2d148583733f9f9850464dd'});
+  if(event.data==='atlas-edition?')event.source?.postMessage({atlasEdition:'c534b134f0f1d80e9618c632'});
 });
 const keyFor = name => new URL(name,base).href;
 const isNavigation = url => url.pathname===base.pathname || url.pathname===base.pathname+'index.html';

@@ -8,7 +8,7 @@
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const decoder = new TextDecoder('utf-8', {fatal:true});
   const encoder = new TextEncoder();
-  const allowedViews = new Set(['rehoboam','atlas','logos','api','morning','activity','brains','protocol']);
+  const allowedViews = new Set(['rehoboam','atlas','logos','api','morning','activity','live','brains','protocol']);
   let dbPromise, sessionKey, snapshot, generation = 0, refreshing = false, remembered = false;
   let deviceChannel;
   try { deviceChannel = new BroadcastChannel('atlas-reader-device'); } catch {}
@@ -180,6 +180,97 @@
       stale:Date.now()-selected.at > 26*60*60*1000 || selected.at-Date.now() > 5*60*1000};
   }
 
+
+  // The observation channel has its own collection clock. It never causes a shell
+  // upgrade or claims the half-hour summary is evidence of a currently running job.
+  const publicObserver = 'https://raw.githubusercontent.com/j0xrdan777/secure-study-reader/observer-feed/';
+  const observerBase = base.origin === 'https://j0xrdan777.github.io' ? publicObserver : base;
+  const activityPollMs = 15000;
+  let watchTimer, watchEpoch = 0, watchPending = false, lastActivity = null;
+  let lastActivityRead = {data:null,source:'loading',checkedAt:null,stale:true};
+
+  function activity() {
+    const {data,source} = lastActivityRead;
+    const age = Date.now() - Date.parse(data?.observedAt);
+    const limit = data?.actors.some(a=>a.status === 'active') ? 90000 : 360000;
+    return {...lastActivityRead,stale:source !== 'network' || !Number.isFinite(age) || age < -30000 || age > limit};
+  }
+  function activityUpdate(source) {
+    lastActivityRead = {data:lastActivity?.data || null,source,checkedAt:new Date().toISOString()};
+    window.dispatchEvent(new Event('atlas-activity-update'));
+  }
+  async function decodePulse(pulse,key) {
+    const info = await openJson(pulse,key,'pulse');
+    if (info?.schema !== 1 || !/^[a-f0-9]{64}$/.test(info.body) ||
+        !Number.isFinite(Date.parse(info.observedAt)) || Date.parse(info.observedAt) > Date.now()+30000)
+      throw Error('Invalid observation time');
+    return info;
+  }
+  async function decodeActivity(body,info,key) {
+    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256',body));
+    if (Array.from(digest,x=>x.toString(16).padStart(2,'0')).join('') !== info.body)
+      throw Error('Observation edition changed');
+    const data = await openJson(body,key,'activity');
+    if (data?.schema !== 1 || !Array.isArray(data.actors) || !Array.isArray(data.events) || !data.coverage)
+      throw Error('Invalid observation');
+    return {...data,observedAt:info.observedAt};
+  }
+  async function savedActivity(key) {
+    const saved = await storage('readonly',s=>s.get('observer'));
+    if (!saved) return null;
+    const info = await decodePulse(saved.pulse,key);
+    return {...saved,data:await decodeActivity(saved.body,info,key),hash:info.body};
+  }
+  async function pollActivity() {
+    if (!watchTimer || watchPending || document.hidden || !sessionKey) return;
+    const epoch = watchEpoch, key = sessionKey;
+    const current = ()=>watchEpoch===epoch && sessionKey===key && !document.hidden;
+    watchPending = true;
+    try {
+      if (!lastActivity) {
+        const saved = await savedActivity(key).catch(()=>null);
+        if (!current()) return;
+        if (saved) { lastActivity=saved; activityUpdate('cached'); }
+      }
+      if (!navigator.onLine) throw Error('Offline');
+      // A time bucket avoids the raw CDN's default five-minute cache. No account
+      // ID, capability, referring page or work identifier leaves the device.
+      const bucket = Math.floor(Date.now()/activityPollMs);
+      const pulse = await bytes(new URL('pulse.bin?v='+bucket,observerBase));
+      const info = await decodePulse(pulse,key);
+      const at = Date.parse(info.observedAt);
+      if (lastActivity && at < Date.parse(lastActivity.data.observedAt)) throw Error('Older observation');
+      const same = info.body===lastActivity?.hash;
+      const body = same ? lastActivity.body : await bytes(new URL('activity.bin?v='+bucket,observerBase));
+      const data = same ? {...lastActivity.data,observedAt:info.observedAt} : await decodeActivity(body,info,key);
+      if (!current()) return;
+      const changed = !same || lastActivity.data.observedAt!==info.observedAt;
+      lastActivity={data,body,pulse,hash:info.body};
+      activityUpdate('network');
+      if (changed) await storage('readwrite',s=>{
+        const read=s.get('observer');
+        read.onsuccess=()=>{ if (!read.result || read.result.at<=at) s.put({pulse,body,at},'observer'); };
+        return read;
+      }).catch(()=>{});
+    } catch {
+      if (current()) activityUpdate(lastActivity ? 'cached' : 'unavailable');
+    } finally {
+      if (epoch===watchEpoch) watchPending=false;
+    }
+  }
+  function watchActivity(watch) {
+    if (!watch || document.hidden) {
+      clearInterval(watchTimer); watchTimer=null; watchPending=false; watchEpoch++;
+      return;
+    }
+    if (!watchTimer && sessionKey) {
+      watchTimer=setInterval(pollActivity,activityPollMs);
+      pollActivity();
+    }
+  }
+  addEventListener('offline',()=>{ if(watchTimer)activityUpdate(lastActivity ? 'cached':'unavailable'); });
+  addEventListener('online',()=>{ if(watchTimer)pollActivity(); });
+
   function settings() {
     $('remember-message').textContent = remembered
       ? 'This browser can unlock the atlas automatically. Forgetting removes its saved unlock and offline evidence.'
@@ -206,6 +297,7 @@
     $('forget').disabled = true;
     try {
       await storage('readwrite', s=>s.clear());
+      watchActivity(false); lastActivity=null; lastActivityRead={data:null,source:'unavailable',checkedAt:null};
       sessionKey = null; snapshot = null; generation++;
       try {
         for (const name of [location.pathname,base.pathname,base.pathname+'index.html',base.pathname+'classic.html']) {
@@ -247,7 +339,7 @@
     }
   }
   function mount(ui) {
-    window.AtlasPhone = Object.freeze({snapshot:()=>snapshot,settings,openClassic});
+    window.AtlasPhone = Object.freeze({snapshot:()=>snapshot,settings,openClassic,activity,watchActivity});
     const style = document.createElement('style'); style.textContent = ui.style; document.head.append(style);
     const host = $('console-host'); host.innerHTML = ui.body;
     $('gate').hidden = true; host.hidden = false;
