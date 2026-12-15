@@ -3,12 +3,12 @@
 'use strict';
 const base = new URL('./',self.location.href);
 const prefix = 'atlas-shell:'+base.pathname+':';
-const cacheName = prefix+'765e68af1a2014ab7b913dff';
-const assets = {"classic.html":"9325a2d6621216db73b3ce577205f400226b584df223719041e1fa6492eff34b","icon-180.png":"fdf11c5598874d3178ef8954af76f0e89ab1c07fddea7e3f3abf01734e0c36c9","icon-192.png":"ec8b8b8728311d41e8d55c67ed0172a804c269abd1ba095321afddc8fab18e9a","icon-512.png":"63aab8ca8d9335750b2112eb5d865f87d50058e72f26578496903d58b831c43f","index.html":"a0a4f8436eb7fb8afab6e65b46ccbdf02739f871b04725dd8d95847ef5a1c30a","manifest.webmanifest":"028148f07c2db0cbe7d26f27d0fa210f13bb28517bf2538a89818fffa923068a","reader.css":"bff22090234c9a450be9d5c13a449ae49fbd2e63b02c3051c05a2369b1f5a7d3","reader.js":"aa611c03a287725c5d6449ceba4e064d023c11f8708846b5ed073b6cb81c46c5","ui.bin":"9d108e4219b3ad9c7940801b6fabcc351dbfff90a6288199a61b5fe1f33e44a5"};
+const cacheName = prefix+'6334282a5be4115cbaea31bd';
+const assets = {"classic.html":"9325a2d6621216db73b3ce577205f400226b584df223719041e1fa6492eff34b","icon-180.png":"fdf11c5598874d3178ef8954af76f0e89ab1c07fddea7e3f3abf01734e0c36c9","icon-192.png":"ec8b8b8728311d41e8d55c67ed0172a804c269abd1ba095321afddc8fab18e9a","icon-512.png":"63aab8ca8d9335750b2112eb5d865f87d50058e72f26578496903d58b831c43f","index.html":"fc4c280566ade702e5355e518250c3fe3a66d7c6affcb85c71e3dfe9b12d48bd","manifest.webmanifest":"028148f07c2db0cbe7d26f27d0fa210f13bb28517bf2538a89818fffa923068a","reader.css":"bff22090234c9a450be9d5c13a449ae49fbd2e63b02c3051c05a2369b1f5a7d3","reader.js":"aa611c03a287725c5d6449ceba4e064d023c11f8708846b5ed073b6cb81c46c5","ui.bin":"5eaf77902cc0b9ddb3b8f920b118247619870459a138ac334334ff1f9d983167"};
 const tuples = Object.entries(assets);
 // Reply from the controlling worker only after its entire release is installed.
 self.addEventListener('message',event=>{
-  if(event.data==='atlas-edition?')event.source?.postMessage({atlasEdition:'765e68af1a2014ab7b913dff'});
+  if(event.data==='atlas-edition?')event.source?.postMessage({atlasEdition:'6334282a5be4115cbaea31bd'});
 });
 const keyFor = name => new URL(name,base).href;
 const isNavigation = url => url.pathname===base.pathname || url.pathname===base.pathname+'index.html';
@@ -22,7 +22,12 @@ async function coherentNavigation(response, cache){
   // A new shell must not point an old or half-published deployment at missing assets.
   // Install validates every digest, including ui.bin; retain the last full release on failure.
   try{
-    const reg=await self.registration.update();
+    // Bound the check, not the installation. Only an exact, verified cached index may be selected.
+    let timer;
+    let reg;
+    try {
+      reg=await Promise.race([self.registration.update(),new Promise(resolve=>{timer=setTimeout(()=>resolve(self.registration),1800)})]);
+    } finally { clearTimeout(timer); }
     const worker=reg.installing;
     if(worker && worker.state==='installing')await new Promise(resolve=>{
       const finish=()=>{clearTimeout(timer);worker.removeEventListener('statechange',changed);resolve();};
